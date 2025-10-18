@@ -10,7 +10,7 @@ import necesse.entity.pickup.ItemPickupEntity;
 import necesse.inventory.Inventory;
 import necesse.inventory.item.toolItem.ToolType;
 import necesse.inventory.recipe.Ingredient;
-import necesse.level.gameObject.furniture.InventoryObject;
+import necesse.level.gameObject.container.InventoryObject;
 import necesse.level.maps.Level;
 import necesse.level.maps.LevelObject;
 import necesse.level.maps.multiTile.MultiTile;

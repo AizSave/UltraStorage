@@ -3,7 +3,6 @@ package ultrastorage.containers;
 import necesse.engine.Settings;
 import necesse.engine.gameLoop.tickManager.TickManager;
 import necesse.engine.input.Control;
-import necesse.engine.input.InputEvent;
 import necesse.engine.localization.Localization;
 import necesse.engine.localization.message.GameMessage;
 import necesse.engine.localization.message.LocalMessage;
@@ -47,8 +46,8 @@ import ultrastorage.UltraStorage;
 import ultrastorage.objects.VaultObject;
 
 import java.awt.*;
-import java.util.*;
 import java.util.List;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -318,7 +317,7 @@ public class VaultStorageContainerForm extends ContainerFormSwitcher<VaultStorag
         ArrayList<ContainerSlot> allSlots = container.getAllSlots();
 
 
-        if(firstTime) {
+        if (firstTime) {
             labelSlots.setText(allSlots.size() + " slots");
         } else {
             container.sortButton.runAndSend();

@@ -33,7 +33,7 @@ public class UltraStorage {
 
     public static ArrayList<VaultObject> vaultObjectList = new ArrayList<>();
 
-    public static String[] anyChest = new String[] {
+    public static String[] anyChest = new String[]{
             "storagebox", "demonchest", "oakchest", "sprucechest", "pinechest", "palmchest",
             "maplechest", "birchchest", "dungeonchest", "bonechest", "deadwoodchest"
     };
@@ -41,17 +41,22 @@ public class UltraStorage {
     public void init() {
 
         // Containers
-        ULTRA_STORAGE_CONTAINER = ContainerRegistry.registerOEContainer((client, uniqueSeed, oe, content) -> new VaultStorageContainerForm(client, new VaultStorageContainer(client.getClient(), uniqueSeed, (OEInventory) oe, new PacketReader(content))), (client, uniqueSeed, oe, content, serverObject) -> new VaultStorageContainer(client, uniqueSeed, (OEInventory) oe, new PacketReader(content)));
+        ULTRA_STORAGE_CONTAINER = ContainerRegistry.registerSettlementDependantOEContainer(
+                (client, uniqueSeed, settlement, oe, content) ->
+                        new VaultStorageContainerForm(client, new VaultStorageContainer(client.getClient(), uniqueSeed, settlement, (OEInventory) oe, new PacketReader(content))),
+                (client, uniqueSeed, settlement, oe, content, serverObject) ->
+                        new VaultStorageContainer(client, uniqueSeed, settlement, (OEInventory) oe, new PacketReader(content))
+        );
 
         // Ultra Chests
         VaultObject.register("woodvault", new Color(97, 39, 3), null, 80, true);
         VaultObject.register("coppervault", new Color(191, 90, 62), new Ingredient("copperbar", 4), 100);
         VaultObject.register("ironvault", new Color(130, 139, 152), new Ingredient("ironbar", 3), 125);
-        VaultObject.register("goldvault", new Color(233, 134, 39	), new Ingredient("goldbar", 2), 150);
+        VaultObject.register("goldvault", new Color(233, 134, 39), new Ingredient("goldbar", 2), 150);
         VaultObject.register("demonicvault", new Color(62, 59, 88), new Ingredient("demonicbar", 5), 175);
         VaultObject.register("ivyvault", new Color(57, 77, 60), new Ingredient("ivybar", 2), 200);
-        VaultObject.register("quartzvault", new Color(174, 161, 137	), new Ingredient("quartz", 5), 240);
-        VaultObject.register("tungstenvault", new Color(67, 69, 73	), new Ingredient("tungstenbar", 2), 280);
+        VaultObject.register("quartzvault", new Color(174, 161, 137), new Ingredient("quartz", 5), 240);
+        VaultObject.register("tungstenvault", new Color(67, 69, 73), new Ingredient("tungstenbar", 2), 280);
         VaultObject.register("glacialvault", new Color(50, 140, 167), new Ingredient("glacialbar", 2), 420);
         VaultObject.register("myceliumvault", new Color(182, 77, 70), new Ingredient("myceliumbar", 2), 460);
         VaultObject.register("ancientvault", new Color(85, 55, 27), new Ingredient("ancientfossilbar", 2), 500);
@@ -71,13 +76,13 @@ public class UltraStorage {
 
             ArrayList<Ingredient> ingredients = new ArrayList<>();
             ingredients.add(new Ingredient("anychest", 5));
-            if(vaultObject.ingredient != null) {
+            if (vaultObject.ingredient != null) {
                 ingredients.add(vaultObject.ingredient);
             }
             Recipes.registerModRecipe(
                     new Recipe(vaultObject.stringId, RecipeTechRegistry.WORKSTATION, ingredients.toArray(new Ingredient[]{}))
             );
-            if(antRecipe != null) {
+            if (antRecipe != null) {
                 ingredients.remove(0);
                 ingredients.add(new Ingredient(antRecipe, 1));
                 Recipes.registerModRecipe(

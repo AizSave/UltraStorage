@@ -10,6 +10,7 @@ import necesse.engine.network.packet.PacketOEInventoryNameUpdate;
 import necesse.engine.network.packet.PacketOpenContainer;
 import necesse.engine.network.server.ServerClient;
 import necesse.engine.registries.ContainerRegistry;
+import necesse.engine.world.worldData.SettlementsWorldData;
 import necesse.entity.objectEntity.ObjectEntity;
 import necesse.entity.objectEntity.interfaces.OEInventory;
 import necesse.entity.objectEntity.interfaces.OEUsers;
@@ -17,17 +18,16 @@ import necesse.inventory.Inventory;
 import necesse.inventory.InventoryRange;
 import necesse.inventory.container.SlotIndexRange;
 import necesse.inventory.container.customAction.EmptyCustomAction;
-import necesse.inventory.container.customAction.IntCustomAction;
-import necesse.inventory.container.customAction.PointCustomAction;
 import necesse.inventory.container.customAction.StringCustomAction;
-import necesse.inventory.container.object.OEInventoryContainer;
 import necesse.inventory.container.settlement.SettlementContainerObjectStatusManager;
 import necesse.inventory.container.settlement.SettlementDependantContainer;
+import necesse.inventory.container.settlement.events.SettlementDataEvent;
 import necesse.inventory.container.slots.ContainerSlot;
 import necesse.inventory.container.slots.OEInventoryContainerSlot;
 import necesse.inventory.recipe.Ingredient;
 import necesse.inventory.recipe.Recipe;
 import necesse.level.maps.Level;
+import necesse.level.maps.levelData.settlementData.ServerSettlementData;
 import ultrastorage.objects.VaultObject;
 
 import java.util.*;
@@ -49,8 +49,8 @@ public class VaultStorageContainer extends SettlementDependantContainer {
 
     private final LinkedHashSet<Inventory> nearbyInventories = new LinkedHashSet<>();
 
-    public VaultStorageContainer(final NetworkClient client, int uniqueSeed, final OEInventory oeInventory, PacketReader reader) {
-        super(client, uniqueSeed);
+    public VaultStorageContainer(final NetworkClient client, int uniqueSeed, SettlementDataEvent settlement, final OEInventory oeInventory, PacketReader reader) {
+        super(client, uniqueSeed, settlement, true);
         this.oeInventory = oeInventory;
         this.objectEntity = (ObjectEntity) oeInventory;
 
@@ -65,11 +65,11 @@ public class VaultStorageContainer extends SettlementDependantContainer {
         this.nearbyInventories.addAll(this.craftInventories);
         this.nearbyInventories.add(this.oeInventory.getInventory());
 
-        for (InventoryRange inventoryRange : this.getNearbyInventories(getLevel(), objectEntity.getX(), objectEntity.getY(), new GameTileRange(9, vaultObject.getMultiTile(0).getTileRectangle(0, 0)), OEInventory::canUseForNearbyCrafting)) {
+        for (InventoryRange inventoryRange : this.getNearbyInventories(getLevel(), objectEntity.tileX, objectEntity.tileY, new GameTileRange(9, vaultObject.getMultiTile(0).getTileRectangle(0, 0)), OEInventory::canUseForNearbyCrafting)) {
             this.nearbyInventories.add(inventoryRange.inventory);
         }
 
-        this.settlementObjectManager = new SettlementContainerObjectStatusManager(this, this.objectEntity.getLevel(), this.objectEntity.getX(), this.objectEntity.getY(), reader);
+        this.settlementObjectManager = new SettlementContainerObjectStatusManager(this, this.objectEntity.getLevel(), objectEntity.tileX, objectEntity.tileY, reader);
         InventoryRange inventoryRange = this.getOEInventoryRange();
 
         for (int i = inventoryRange.startSlot; i <= inventoryRange.endSlot; ++i) {
@@ -107,7 +107,7 @@ public class VaultStorageContainer extends SettlementDependantContainer {
         });
         this.transferAll = this.registerAction(new EmptyCustomAction() {
             protected void run() {
-                for(int i = VaultStorageContainer.this.CLIENT_INVENTORY_START; i <= VaultStorageContainer.this.CLIENT_INVENTORY_END; ++i) {
+                for (int i = VaultStorageContainer.this.CLIENT_INVENTORY_START; i <= VaultStorageContainer.this.CLIENT_INVENTORY_END; ++i) {
                     if (!VaultStorageContainer.this.getSlot(i).isItemLocked()) {
                         VaultStorageContainer.this.transferToSlots(VaultStorageContainer.this.getSlot(i), VaultStorageContainer.this.INVENTORY_START, VaultStorageContainer.this.INVENTORY_END, "transferall");
                     }
@@ -122,7 +122,7 @@ public class VaultStorageContainer extends SettlementDependantContainer {
         });
         this.lootButton = this.registerAction(new EmptyCustomAction() {
             protected void run() {
-                for(int i = VaultStorageContainer.this.INVENTORY_START; i <= VaultStorageContainer.this.INVENTORY_END; ++i) {
+                for (int i = VaultStorageContainer.this.INVENTORY_START; i <= VaultStorageContainer.this.INVENTORY_END; ++i) {
                     if (!VaultStorageContainer.this.getSlot(i).isItemLocked()) {
                         VaultStorageContainer.this.transferToSlots(VaultStorageContainer.this.getSlot(i), Arrays.asList(new SlotIndexRange(VaultStorageContainer.this.CLIENT_HOTBAR_START, VaultStorageContainer.this.CLIENT_HOTBAR_END), new SlotIndexRange(VaultStorageContainer.this.CLIENT_INVENTORY_START, VaultStorageContainer.this.CLIENT_INVENTORY_END)), "lootall");
                     }
@@ -130,7 +130,7 @@ public class VaultStorageContainer extends SettlementDependantContainer {
 
             }
         });
-        this.sortButton = (EmptyCustomAction)this.registerAction(new EmptyCustomAction() {
+        this.sortButton = (EmptyCustomAction) this.registerAction(new EmptyCustomAction() {
             protected void run() {
                 if (oeInventory.canSortInventory()) {
                     InventoryRange range = VaultStorageContainer.this.getOEInventoryRange();
@@ -203,7 +203,7 @@ public class VaultStorageContainer extends SettlementDependantContainer {
             return false;
         } else {
             Level level = client.getLevel();
-            return !this.objectEntity.removed() && level.getObject(this.objectEntity.getX(), this.objectEntity.getY()).inInteractRange(level, this.objectEntity.getX(), this.objectEntity.getY(), client.playerMob);
+            return !this.objectEntity.removed() && level.getObject(objectEntity.tileX, objectEntity.tileY).isInInteractRange(level, objectEntity.tileX, objectEntity.tileY, client.playerMob);
         }
     }
 
@@ -229,7 +229,8 @@ public class VaultStorageContainer extends SettlementDependantContainer {
         } else {
             Packet packet = new Packet();
             PacketWriter writer = new PacketWriter(packet);
-            SettlementContainerObjectStatusManager.writeContent(client, level, tileX, tileY, writer);
+            ServerSettlementData settlement = SettlementsWorldData.getSettlementsData(level).getServerDataAtTile(level.getIdentifier(), tileX, tileY);
+            SettlementContainerObjectStatusManager.writeContent(settlement, level, tileX, tileY, writer);
             if (extraContent != null) {
                 writer.putNextContentPacket(extraContent);
             }

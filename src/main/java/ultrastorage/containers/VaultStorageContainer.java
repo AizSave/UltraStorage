@@ -236,7 +236,7 @@ public class VaultStorageContainer extends SettlementDependantContainer {
             }
 
             ObjectEntity objectEntity = level.entityManager.getObjectEntity(tileX, tileY);
-            PacketOpenContainer p = PacketOpenContainer.ObjectEntity(containerID, objectEntity, packet);
+            PacketOpenContainer p = PacketOpenContainer.SettlementObjectEntity(containerID, settlement, objectEntity, packet);
             ContainerRegistry.openAndSendContainer(client, p);
         }
     }

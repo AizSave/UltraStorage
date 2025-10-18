@@ -6,11 +6,13 @@ import necesse.engine.registries.ObjectRegistry;
 import necesse.entity.levelEvent.SmokePuffCloudLevelEvent;
 import necesse.entity.mobs.PlayerMob;
 import necesse.entity.objectEntity.InventoryObjectEntity;
+import necesse.entity.objectEntity.interfaces.OEUsers;
 import necesse.entity.pickup.ItemPickupEntity;
 import necesse.inventory.Inventory;
 import necesse.inventory.item.toolItem.ToolType;
 import necesse.inventory.recipe.Ingredient;
 import necesse.level.gameObject.container.InventoryObject;
+import necesse.level.gameObject.container.StorageBoxInventoryObject;
 import necesse.level.maps.Level;
 import necesse.level.maps.LevelObject;
 import necesse.level.maps.multiTile.MultiTile;
@@ -21,20 +23,26 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
-public class VaultObject extends InventoryObject {
+public class VaultObject extends StorageBoxInventoryObject {
     public String stringId;
     public Ingredient ingredient;
     public int position;
 
     private VaultObject(String stringId, Color color, Ingredient ingredient, String textureName, int slots, boolean isWood) {
-        super(textureName, slots, new Rectangle(4, 4, 24, 24), isWood ? ToolType.ALL : ToolType.PICKAXE, color);
+        super(textureName, slots, isWood ? ToolType.ALL : ToolType.PICKAXE, color);
         this.stringId = stringId;
         this.ingredient = ingredient;
     }
 
+    @Override
     public void interact(Level level, int x, int y, PlayerMob player) {
         if (level.isServer()) {
             VaultStorageContainer.openAndSendContainer(UltraStorage.ULTRA_STORAGE_CONTAINER, player.getServerClient(), level, x, y);
+        }
+        if (level.isClient()) {
+            if (!(this instanceof OEUsers)) {
+                this.playInteractSound(level, player, x, y, false, false);
+            }
         }
     }
 
@@ -45,27 +53,27 @@ public class VaultObject extends InventoryObject {
         return null;
     }
 
-    public static int register(String storageID, Color color, String texture, Ingredient ingredient, int slots, float brokerValue, boolean isWood) {
+    public static void register(String storageID, Color color, String texture, Ingredient ingredient, int slots, float brokerValue, boolean isWood) {
         VaultObject vaultObject = new VaultObject(storageID, color, ingredient, texture, slots, isWood);
         vaultObject.position = UltraStorage.vaultObjectList.size();
         UltraStorage.vaultObjectList.add(vaultObject);
-        return ObjectRegistry.registerObject(storageID, vaultObject, brokerValue, true);
+        ObjectRegistry.registerObject(storageID, vaultObject, brokerValue, true);
     }
 
-    public static int register(String storageID, Color color, Ingredient ingredient, int slots, float brokerValue, boolean isWood) {
-        return register(storageID, color, storageID, ingredient, slots, brokerValue, isWood);
+    public static void register(String storageID, Color color, Ingredient ingredient, int slots, float brokerValue, boolean isWood) {
+        register(storageID, color, storageID, ingredient, slots, brokerValue, isWood);
     }
 
-    public static int register(String storageID, Color color, Ingredient ingredient, int slots, boolean isWood) {
-        return register(storageID, color, ingredient, slots, -1F, isWood);
+    public static void register(String storageID, Color color, Ingredient ingredient, int slots, boolean isWood) {
+        register(storageID, color, ingredient, slots, -1F, isWood);
     }
 
-    public static int register(String storageID, Color color, Ingredient ingredient, int slots, float brokerValue) {
-        return register(storageID, color, ingredient, slots, brokerValue, false);
+    public static void register(String storageID, Color color, Ingredient ingredient, int slots, float brokerValue) {
+        register(storageID, color, ingredient, slots, brokerValue, false);
     }
 
-    public static int register(String storageID, Color color, Ingredient ingredient, int slots) {
-        return register(storageID, color, ingredient, slots, -1F);
+    public static void register(String storageID, Color color, Ingredient ingredient, int slots) {
+        register(storageID, color, ingredient, slots, -1F);
     }
 
     public void performUpgrade(VaultObject newVaultObject, Level level, int tileX, int tileY, ServerClient serverClient, Inventory inventory) {
@@ -87,6 +95,7 @@ public class VaultObject extends InventoryObject {
         }
 
     }
+
 
     public void customPlaceObject(Level level, int layerID, int x, int y, int rotation, boolean byPlayer, Inventory inventory) {
         level.objectLayer.getObject(layerID, x, y).onPlacedOn(level, layerID, x, y, this);

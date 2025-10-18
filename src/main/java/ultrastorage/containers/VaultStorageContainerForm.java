@@ -116,7 +116,7 @@ public class VaultStorageContainerForm extends ContainerFormSwitcher<VaultStorag
 
     public VaultStorageContainerForm(Client client, VaultStorageContainer container) {
         super(client, container);
-        OEInventory oeInventory = container.getOEInventory();
+        OEInventory oeInventory = container.oeInventory;
         FontOptions labelOptions = new FontOptions(20);
         this.label = this.inventoryForm.addComponent(new FormLabelEdit("", labelOptions, Settings.UI.activeTextColor, 4, 4, this.inventoryForm.getWidth() - 8, 50), -1000);
         this.label.onMouseChangedTyping((e) -> this.runEditUpdate());

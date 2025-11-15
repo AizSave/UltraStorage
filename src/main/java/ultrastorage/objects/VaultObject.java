@@ -86,9 +86,9 @@ public class VaultObject extends StorageBoxInventoryObject {
         }
 
         newVaultObject.customPlaceObject(level, 0, tileX, tileY, rotation, true, inventory);
-        level.getServer().network.sendToClientsWithTile(new PacketPlaceObject(level, null, 0, tileX, tileY, newVaultObject.getID(), rotation, true), level, tileX, tileY);
+        level.getServer().network.sendToClientsWithTile(new PacketPlaceObject(level, null, 0, tileX, tileY, newVaultObject.getID(), rotation, true, false), level, tileX, tileY);
         Rectangle levelRectangle = newVaultObject.getMultiTile(rotation).getLevelRectangle(tileX, tileY);
-        level.entityManager.addLevelEvent(new SmokePuffCloudLevelEvent(levelRectangle, newVaultObject.mapColor));
+        level.entityManager.events.add(new SmokePuffCloudLevelEvent(levelRectangle, newVaultObject.mapColor));
 
         for (LevelObject lastObject : lastObjects) {
             level.sendObjectUpdatePacket(lastObject.tileX, lastObject.tileY);

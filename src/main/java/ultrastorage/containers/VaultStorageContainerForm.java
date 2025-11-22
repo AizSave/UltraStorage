@@ -229,8 +229,8 @@ public class VaultStorageContainerForm extends ContainerFormSwitcher<VaultStorag
 
                     Ingredient ingredient = nextVaultObject.ingredient;
 
-                    CanCraft canCraft = Recipe.canCraft(new Ingredient[]{ingredient}, client.getLevel(), client.getPlayer(), container.getCraftInventories(), true);
-                    tooltips.add(ingredient.getTooltips(canCraft.canCraft() ? ingredient.getIngredientAmount() : canCraft.haveIngredients[0], true));
+                    CanCraft canCraft = Recipe.canCraft(new Ingredient[]{ingredient}, client.getLevel(), client.getPlayer(), container.getCraftInventories(), true, null);
+                    tooltips.add(ingredient.getTooltips(canCraft.canCraft() ? ingredient.getIngredientAmount() : canCraft.haveIngredients[0], true, null));
 
                     GameTooltipManager.addTooltip(tooltips, GameBackground.getItemTooltipBackground(), TooltipLocation.FORM_FOCUS);
                 }

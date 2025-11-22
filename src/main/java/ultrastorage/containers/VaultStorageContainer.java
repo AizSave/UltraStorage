@@ -147,12 +147,12 @@ public class VaultStorageContainer extends SettlementDependantContainer {
 
                 if (nextVaultObject != null) {
                     Collection<Inventory> craftInventories = VaultStorageContainer.this.getCraftInventories();
-                    if (VaultStorageContainer.this.canCraftRecipe(new Ingredient[]{nextVaultObject.ingredient}, craftInventories, true).canCraft()) {
+                    if (VaultStorageContainer.this.canCraftRecipe(new Ingredient[]{nextVaultObject.ingredient}, craftInventories, true, null).canCraft()) {
                         if (client.isServer()) {
                             vaultObject.performUpgrade(nextVaultObject, objectEntity.getLevelObject().level, objectEntity.getLevelObject().tileX, objectEntity.getLevelObject().tileY, client.getServerClient(), oeInventory.getInventory());
                         }
 
-                        Recipe.craft(new Ingredient[]{nextVaultObject.ingredient}, client.playerMob.getLevel(), client.playerMob, craftInventories);
+                        Recipe.craft(new Ingredient[]{nextVaultObject.ingredient}, client.playerMob.getLevel(), client.playerMob, craftInventories, null);
                     }
 
                     VaultStorageContainer.this.close();
